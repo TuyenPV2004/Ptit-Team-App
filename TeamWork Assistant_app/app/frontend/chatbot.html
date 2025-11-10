@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TeamWork AI Assistant (Lưu Lịch Sử)</title>
+
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet"
+    />
+    <style>
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        background-color: #f4f7f6;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+      }
+
+      .chat-container {
+        width: 100%; 
+        height: 100vh; 
+        background: white;
+        border-radius: 0;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .chat-header {
+        background-color: #2563eb;
+        color: white;
+        padding: 12px 16px;
+        font-size: 18px; 
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0; 
+      }
+      .chat-header .title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 1;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .chat-header .title .material-icons {
+        font-size: 26px;
+      }
+      
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        flex-basis: 50%;
+        flex-shrink: 0;
+      }
+
+      .mode-buttons {
+        display: flex;
+        gap: 4px;
+      }
+
+      .mode-buttons button,
+      .action-buttons button {
+        background: #1e40af;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 4px 8px;
+        cursor: pointer;
+        font-size: 12px; 
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 4px; 
+        margin-left: 3px;
+      }
+      
+      .action-buttons button {
+        padding: 4px; 
+      }
+      .action-buttons button .material-icons {
+        font-size: 16px; 
+      }
+      
+      .mode-buttons button.active {
+        background: #3b82f6;
+      }
+      .mode-buttons button:hover,
+      .action-buttons button:hover {
+        background: #3b82f6;
+      }
+      .chat-body {
+        flex: 1;
+        padding: 10px 10px 20px 10px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .msg-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .msg-row.user {
+        align-items: flex-end;
+      }
+
+      .msg-content {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        max-width: 90%;
+      }
+      .msg-row.user .msg-content {
+        flex-direction: row-reverse;
+      }
+
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #2563eb;
+      }
+      .avatar .material-icons {
+        font-size: 22px;
+      }
+      .msg-row.user .avatar {
+        background-color: #e0e7ff;
+        color: #4338ca;
+      }
+
+      .msg {
+        padding: 10px 14px;
+        border-radius: 12px;
+        line-height: 1.5;
+        word-wrap: break-word;
+      }
+      .msg p {
+        margin-top: 0;
+        margin-bottom: 10px;
+      }
+      .msg ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .msg li {
+        margin-bottom: 5px;
+      }
+
+      .user .msg {
+        background-color: #2563eb;
+        color: white;
+        border-bottom-right-radius: 0;
+      }
+
+      .bot .msg {
+        background-color: #f1f5f9;
+        color: #111827;
+        border-bottom-left-radius: 0;
+      }
+      
+      .timestamp {
+        font-size: 11px;
+        color: #94a3b8;
+        padding: 0 14px;
+      }
+      .msg-row.user .timestamp {
+        padding-right: 56px; 
+      }
+      .msg-row.bot .timestamp {
+        padding-left: 56px;
+      }
+
+      .chat-input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 15px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        flex-shrink: 0; 
+      }
+
+      .chat-input input {
+        flex: 1;
+        padding: 12px 15px;
+        border-radius: 20px;
+        border: 1px solid #ccc;
+        background: #fff;
+        outline: none;
+        font-size: 15px;
+      }
+      .chat-input input:focus {
+        border-color: #2563eb;
+      }
+
+      .chat-input button {
+        padding: 8px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: none;
+        background-color: #2563eb;
+        color: white;
+        cursor: pointer;
+        transition: background 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .chat-input button:hover {
+        background-color: #1d4ed8;
+      }
+
+      .typing-indicator {
+        display: flex;
+        gap: 5px;
+        padding: 10px 14px;
+      }
+      .typing-indicator span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #94a3b8;
+        animation: bounce 1.4s infinite both;
+      }
+      .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+      .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+      
+      @keyframes bounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1.0); }
+      }
+
+      .footer {
+        text-align: center;
+        font-size: 12px;
+        padding: 8px;
+        color: #6b7280;
+        background: #f8fafc;
+        flex-shrink: 0; 
+      }
+    </style>
+    </head>
+
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="title">
+          <span class="material-icons">auto_awesome</span>
+          TeamWork AI Assistant
+        </div>
+        
+        <div class="header-controls">
+          <div class="mode-buttons">
+            <button id="chatModeBtn" class="active">Chat</button>
+            <button id="summaryModeBtn">Nhóm</button>
+            <button id="taskModeBtn">Nhiệm vụ</button>
+          </div>
+          
+          <div class="action-buttons">
+            <button id="newChatBtn" title="Trò chuyện mới">
+              <span class="material-icons">add_comment</span>
+            </button>
+            <button id="closeBtn" title="Thoát">
+              <span class="material-icons">close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="chat-body" class="chat-body"></div>
+
+      <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Nhập tin nhắn..." />
+        <button id="sendBtn">
+          <span class="material-icons">send</span>
+        </button>
+      </div>
+
+      <div class="footer">© TeamWork Assistant 2025</div>
+    </div>
+
+    <script>
+      const chatBody = document.getElementById("chat-body");
+      const userInput = document.getElementById("userInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const chatModeBtn = document.getElementById("chatModeBtn");
+      const summaryModeBtn = document.getElementById("summaryModeBtn");
+      const taskModeBtn = document.getElementById("taskModeBtn");
+      
+      const newChatBtn = document.getElementById("newChatBtn");
+      const closeBtn = document.getElementById("closeBtn");
+
+      let mode = "chat";
+      
+      const CHAT_HISTORY_KEY = "teamwork_ai_chat_history";
+      let _messages = [];
+
+      function getTimestamp() {
+        return new Date().toLocaleTimeString('vi-VN', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+      }
+
+      function saveHistory() {
+        localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(_messages));
+      }
+
+      function loadHistory() {
+        const history = localStorage.getItem(CHAT_HISTORY_KEY);
+        if (history) {
+          _messages = JSON.parse(history);
+          _messages.forEach(msgData => {
+            addMessage(msgData, false); 
+          });
+        } else {
+          const welcomeMsg = {
+            content: "Xin chào! Tôi là Trợ lý AI của TeamWork. Bạn cần tôi giúp gì?",
+            sender: "bot",
+            timestamp: getTimestamp(),
+            type: "text"
+          };
+          _messages.push(welcomeMsg);
+          addMessage(welcomeMsg, false);
+          saveHistory();
+        }
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+      
+      function clearHistoryAndStartNew() {
+        if (confirm("Bạn có muốn bắt đầu cuộc trò chuyện mới? (Lịch sử hiện tại sẽ bị xóa)")) {
+          _messages = [];
+          localStorage.removeItem(CHAT_HISTORY_KEY);
+          chatBody.innerHTML = "";
+          loadHistory();
+        }
+      }
+
+      function closeChatbot() {
+        history.back();
+      }
+
+      function addMessage(msgData, isTyping = false) {
+        const msgRow = document.createElement("div");
+        msgRow.classList.add("msg-row", msgData.sender);
+        
+        const msgContent = document.createElement("div");
+        msgContent.classList.add("msg-content");
+
+        const avatar = document.createElement("div");
+        avatar.classList.add("avatar");
+        const icon = document.createElement("span");
+        icon.classList.add("material-icons");
+        icon.textContent = (msgData.sender === "user") ? "account_circle" : "smart_toy";
+        avatar.appendChild(icon);
+        
+        const msg = document.createElement("div");
+        
+        if (isTyping) {
+          msg.classList.add("msg", "typing-indicator");
+          msg.innerHTML = "<span></span><span></span><span></span>";
+        } else {
+          msg.classList.add("msg");
+          if (msgData.type === 'text') {
+            msg.textContent = msgData.content;
+          } else {
+            msg.innerHTML = msgData.content;
+          }
+        }
+
+        msgContent.appendChild(avatar);
+        msgContent.appendChild(msg);
+        msgRow.appendChild(msgContent);
+
+        if (!isTyping && msgData.timestamp) {
+          const timestampEl = document.createElement("div");
+          timestampEl.classList.add("timestamp");
+          timestampEl.textContent = msgData.timestamp;
+          msgRow.appendChild(timestampEl);
+        }
+
+        chatBody.appendChild(msgRow);
+        chatBody.scrollTop = chatBody.scrollHeight;
+        return msgRow;
+      }
+
+      function formatSummary(summaryText) {
+        // Kiểm tra nhiều tiêu đề hơn
+        if (!summaryText.startsWith("Dựa trên dữ liệu nhóm") && !summaryText.startsWith("Tóm tắt tiến độ nhóm") && !summaryText.startsWith("Bạn là một trợ lý AI") && !summaryText.startsWith("**Tóm tắt Nhiệm vụ:")) {
+          // Nếu không phải tóm tắt, chỉ trả về text
+          if (!summaryText.includes("- ") && !summaryText.includes(":")) {
+             return summaryText;
+          }
+        }
+        
+        // Tách bằng dòng mới có gạch ngang
+        let listItems = summaryText.split('\n- ');
+        if (listItems.length <= 1) {
+            listItems = summaryText.split(' - ');
+        }
+        
+        let html = `<p>${listItems[0]}</p>`; 
+        
+        html += "<ul>";
+        for (let i = 1; i < listItems.length; i++) {
+          const itemParts = listItems[i].split(':');
+          if (itemParts.length >= 2) {
+            const title = itemParts[0].trim();
+            const description = itemParts.slice(1).join(':').trim();
+            html += `<li><strong>${title}:</strong> ${description}</li>`;
+          } else {
+            html += `<li>${listItems[i]}</li>`;
+          }
+        }
+        html += "</ul>";
+        return html;
+      }
+
+      async function sendMessage() {
+        const message = userInput.value.trim();
+        
+        if (!message) return;
+
+        let entityId = ""; // Dùng chung cho group_id và task_id
+
+        if (mode === "chat") {
+          const userMsg = {
+            content: message,
+            sender: "user",
+            timestamp: getTimestamp(),
+            type: "text"
+          };
+          _messages.push(userMsg);
+          addMessage(userMsg, false);
+          saveHistory();
+        } else if (mode === "summary" || mode === "task_summary") {
+          entityId = message; // ID (của nhóm hoặc task)
+        }
+        
+        userInput.value = "";
+        const typing = addMessage({ sender: "bot" }, true);
+
+        try {
+          let res;
+          //Đổi URL này thành URL ngrok của bạn
+          const baseUrl = "https://manganic-deneen-noncancerous.ngrok-free.dev";
+          let botReplyContent = "";
+          let botReplyType = "text";
+
+          if (mode === "chat") {
+            res = await fetch(`${baseUrl}/ai/chat`, {
+              method: "POST",
+              headers: { 
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true"
+              },
+              body: JSON.stringify({ message }),
+            });
+          } else if (mode === "summary") {
+            if (!entityId) { typing.remove(); return; }
+            res = await fetch(`${baseUrl}/ai/summary/${entityId}`, { 
+              headers: { "ngrok-skip-browser-warning": "true" }
+            });
+          } else if (mode === "task_summary") {
+            if (!entityId) { typing.remove(); return; }
+            res = await fetch(`${baseUrl}/ai/summary/task/${entityId}`, { 
+              headers: { "ngrok-skip-browser-warning": "true" }
+            });
+          }
+
+          typing.remove();
+
+          if (res.ok) {
+            const data = await res.json();
+            
+            if (mode === "chat") {
+              botReplyContent = data.reply || "Không có phản hồi.";
+              botReplyType = "text";
+            } else { 
+              let summary = data.summary || "Không có dữ liệu tóm tắt.";
+              botReplyContent = formatSummary(summary);
+
+              if (summary.startsWith("**Tóm tắt Nhiệm vụ:")) {
+                 botReplyContent = summary.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+              } else {
+                 botReplyContent = formatSummary(summary);
+              }
+              botReplyType = "html";
+            }
+          } else {
+            const errorData = await res.json();
+            botReplyContent = `Lỗi ${res.status}: ${errorData.detail || 'Không rõ lỗi'}`;
+            botReplyType = "text";
+          }
+
+          const botMsg = {
+            content: botReplyContent,
+            sender: "bot",
+            timestamp: getTimestamp(),
+            type: botReplyType
+          };
+          _messages.push(botMsg);
+          addMessage(botMsg, false);
+          saveHistory();
+
+        } catch (err) {
+          typing.remove();
+          console.error(err);
+          const errorMsg = {
+            content: "⚠️ Lỗi kết nối: " + err.message,
+            sender: "bot",
+            timestamp: getTimestamp(),
+            type: "text"
+          };
+          _messages.push(errorMsg);
+          addMessage(errorMsg, false);
+          saveHistory();
+        }
+      }
+
+      sendBtn.addEventListener("click", sendMessage);
+      userInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+      });
+      
+      function setActiveMode(newMode) {
+          mode = newMode;
+          
+          chatModeBtn.classList.toggle('active', newMode === 'chat');
+          summaryModeBtn.classList.toggle('active', newMode === 'summary');
+          taskModeBtn.classList.toggle('active', newMode === 'task_summary');
+
+          let placeholder = "Nhập tin nhắn...";
+          let switchText = "Đã chuyển sang chế độ Chat AI.";
+
+          if (newMode === 'summary') {
+              placeholder = "Nhập ID nhóm cần tóm tắt...";
+              switchText = "Đã chuyển sang chế độ tóm tắt nhóm.";
+          } else if (newMode === 'task_summary') {
+              placeholder = "Nhập ID nhiệm vụ (task) cần tóm tắt...";
+              switchText = "Đã chuyển sang chế độ tóm tắt nhiệm vụ.";
+          }
+          
+          userInput.placeholder = placeholder;
+          userInput.value = "";
+          userInput.focus();
+          
+          const switchMsg = {
+            content: switchText,
+            sender: "bot",
+            timestamp: getTimestamp(),
+            type: "text"
+          };
+          _messages.push(switchMsg);
+          addMessage(switchMsg, false);
+          saveHistory();
+      }
+
+      chatModeBtn.addEventListener("click", () => setActiveMode('chat'));
+      summaryModeBtn.addEventListener("click", () => setActiveMode('summary'));
+      taskModeBtn.addEventListener("click", () => setActiveMode('task_summary'));
+      
+      newChatBtn.addEventListener('click', clearHistoryAndStartNew);
+      closeBtn.addEventListener('click', closeChatbot);
+
+      window.addEventListener('load', () => {
+        loadHistory();
+      });
+    </script>
+  </body>
+</html>
